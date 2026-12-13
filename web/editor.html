@@ -242,6 +242,7 @@
       <button class="activa" data-panel="boletin">Boletín de esta semana</button>
       <button data-panel="seccion" data-sec="Historia">Historia</button>
       <button data-panel="seccion" data-sec="Sociedad">Sociedad</button>
+      <button data-panel="seccion" data-sec="Universitas">Universitas</button>
       <button data-panel="seccion" data-sec="Análisis">Análisis</button>
       <button data-panel="seccion" data-sec="Actualidad">Actualidad</button>
       <button data-panel="momento">Al momento · WhatsApp</button>
@@ -867,7 +868,7 @@ function pintarNoticias() {
   const quien = (CFG.comentaristas && CFG.comentaristas.length ? CFG.comentaristas : [CFG.editor || "LODLC"]).map(x => "<option>" + esc(x) + "</option>").join("");
   const BAR = '<div class="herramientas"><button type="button" data-f="b"><b>Negrita</b></button><button type="button" data-f="i"><i>Cursiva</i></button><button type="button" data-f="a">Enlace</button></div>';
   pintarLista($("noticias"), actual.noticias = actual.noticias || [], (n, i) => "Noticia " + (i + 1) + " · se archiva en " + ({ Actualidad: "Actualidad", Historia: "Historia", Sociedad: "Sociedad", "Análisis": "Análisis" }[n.seccion || "Actualidad"] || "Actualidad") + (n.formato && n.formato !== "Noticia" ? " · " + n.formato : ""),
-    '<div class="fila"><div><label>¿Dónde se archiva?</label><select class="campo" data-k="seccion"><option value="Actualidad">Actualidad</option><option value="Historia">Historia</option><option value="Sociedad">Sociedad (cómo vivimos y cómo vivíamos)</option><option value="Análisis">Análisis</option></select></div>' +
+    '<div class="fila"><div><label>¿Dónde se archiva?</label><select class="campo" data-k="seccion"><option value="Actualidad">Actualidad</option><option value="Historia">Historia</option><option value="Sociedad">Sociedad (cómo vivimos y cómo vivíamos)</option><option value="Análisis">Análisis</option><option value="Universitas">Universitas (formación)</option></select></div>' +
     '<div><label>Tipo</label><select class="campo" data-k="formato"><option>Noticia</option><option>Podcast</option><option>Vídeo</option></select></div></div>' +
     '<label>Título</label><input type="text" data-k="titular">' +
     '<label>Tema <small>(para agrupar dentro de la sección)</small></label><input type="text" data-k="tema" list="temasLista">' +
@@ -897,7 +898,7 @@ function pintarBiblioteca() {
   const BAR = '<div class="herramientas"><button type="button" data-f="b"><b>Negrita</b></button><button type="button" data-f="i"><i>Cursiva</i></button><button type="button" data-f="a">Enlace</button></div>';
   pintarLista($("biblioteca"), CFG.biblioteca, (x, i) => (x.tipo || "Recurso") + " · " + (x.titulo || "sin título") + " · en " + (x.seccion || "Historia") + ((actual.recomendados || []).includes(x.id) ? " · ★ esta semana" : ""),
     '<label class="recomendar"><input type="checkbox" class="chk-rec"> Elegir para el boletín de esta semana (una de cada tipo) (Nº ' + String(actual.numero).padStart(2, "0") + ')</label>' +
-    '<div class="fila"><div><label>¿Dónde se guarda?</label><select class="campo" data-k="seccion"><option>Historia</option><option>Sociedad</option><option>Análisis</option><option value="Actualidad">Actualidad</option></select></div>' +
+    '<div class="fila"><div><label>¿Dónde se guarda?</label><select class="campo" data-k="seccion"><option>Historia</option><option>Sociedad</option><option>Análisis</option><option>Universitas</option><option value="Actualidad">Actualidad</option></select></div>' +
     '<div><label>Tipo</label><select class="campo" data-k="tipo">' + tipos + '</select></div></div>' +
     '<label>Título</label><input type="text" data-k="titulo">' +
     '<label>Tema <small>(para agrupar: «Segunda República y Guerra Civil», «Reconquista»…)</small></label><input type="text" data-k="tema" list="temasLista">' +
@@ -1070,7 +1071,7 @@ $("btnBorrar").onclick = async () => {
 $("btnNoticia").onclick = () => { actual.noticias.push({ seccion: "Actualidad", formato: "Noticia", titular: "", medio: "", url: "", imagen: "", resumen: "", comenta: "", comentario: "" }); pintarNoticias(); cambio(); $("noticias").lastElementChild.scrollIntoView({ behavior: "smooth" }); };
 $("btnColab").onclick = () => { actual.colaboraciones.push({ id: nuevoId("c"), autor: "", cargo: "", titulo: "", entradilla: "", imagen: "", texto: "", bio: "" }); pintarColaboraciones(); cambio(); $("colaboraciones").lastElementChild.scrollIntoView({ behavior: "smooth" }); };
 let seccionActual = "Historia";
-const NOMBRE_SEC = { Historia: "Historia", Sociedad: "Sociedad", "Análisis": "Análisis", Actualidad: "Actualidad" };
+const NOMBRE_SEC = { Historia: "Historia", Sociedad: "Sociedad", "Análisis": "Análisis", Universitas: "Universitas", Actualidad: "Actualidad" };
 function verPanel(panel, sec) {
   document.querySelectorAll(".pestanas-ed button").forEach(b => b.classList.toggle("activa", b.dataset.panel === panel && (panel !== "seccion" || b.dataset.sec === sec)));
   $("panelMomento").hidden = panel !== "momento";

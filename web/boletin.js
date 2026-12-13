@@ -67,7 +67,8 @@ const SECCIONES = [
   { clave: "actualidad", nombre: "Actualidad", menu: "Actualidad", ruta: "noticias", texto: "Las noticias de la semana, con el comentario de nuestro editor." },
   { clave: "historia", nombre: "Historia", menu: "Historia", ruta: "historia", texto: "Episodios, personas y lugares que forjaron nuestra identidad." },
   { clave: "sociedad", nombre: "Sociedad", menu: "Sociedad", ruta: "sociedad", texto: "Cómo vivimos y cómo vivíamos: costumbres, familia, pueblos y la España de antes y de ahora." },
-  { clave: "analisis", nombre: "Análisis", menu: "Análisis", ruta: "analisis", texto: "Reflexión rigurosa para un debate necesario." }
+  { clave: "analisis", nombre: "Análisis", menu: "Análisis", ruta: "analisis", texto: "Reflexión rigurosa para un debate necesario." },
+  { clave: "universitas", nombre: "Universitas", menu: "Universitas", ruta: "universitas", texto: "Formación: lecciones, cursos y documentos para entender lo que está en juego y saber defenderlo." }
 ];
 function claveSeccion(n) { const s = sinAcentos(n.seccion || "Actualidad"); return SECCIONES.find(x => x.clave === s) ? s : "actualidad"; }
 function seccionDe(n) { return SECCIONES.find(x => x.clave === claveSeccion(n)); }
@@ -79,6 +80,7 @@ const ICONOS = {
   editorial: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 15.5h6M10 19h4"/>',
   noticias: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M6.5 9h5v4h-5zM14 9h4M14 12h4M6.5 16h11.5"/>',
   historia: '<path d="M12 6.5C10 5 6.5 4.5 3 5v13.5c3.5-.5 7 0 9 1.5 2-1.5 5.5-2 9-1.5V5c-3.5-.5-7 0-9 1.5zM12 6.5V20"/>',
+  universitas: '<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c1.5 1.5 3.5 2.2 5.5 2.2s4-.7 5.5-2.2v-5M21.5 9v5"/>',
   analisis: '<path d="M3 20h18M4.5 9.5h15M12 4l8 4.5H4zM6.5 9.5v8M10 9.5v8M14 9.5v8M17.5 9.5v8"/>',
   iniciativas: '<circle cx="12" cy="8" r="3"/><path d="M6.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/><path d="M2 18a3.6 3.6 0 0 1 4-3.2M22 18a3.6 3.6 0 0 0-4-3.2"/>',
   correo: '<rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
@@ -274,7 +276,7 @@ function cabecera(cfg, b, activo) {
 
   // Menú
   const op = [["inicio", "#/", "Este boletín"], ["noticias", "#/noticias", "Actualidad"], ["historia", "#/historia", "Historia"],
-              ["sociedad", "#/sociedad", "Sociedad"], ["analisis", "#/analisis", "Análisis"], ["criterio", "#/criterio", "Podcasts, libros y cine"], ["espana", "#/espana-al-dia", "España semana a semana"],
+              ["sociedad", "#/sociedad", "Sociedad"], ["analisis", "#/analisis", "Análisis"], ["universitas", "#/universitas", "Universitas"], ["criterio", "#/criterio", "Podcasts, libros y cine"], ["espana", "#/espana-al-dia", "España semana a semana"],
               ["iniciativas", "#/iniciativas", "Iniciativas"], ["boletines", "#/boletines", "Boletines"],
               ["tienda", (cfg && cfg.tienda) || "https://movimientopatriam.es/tienda", "Tienda"]];
   h += '<nav class="bol-menu" aria-label="Secciones del boletín"><div class="bol-menu-in">';
@@ -575,7 +577,7 @@ function lateral(b, cfg, ls) {
 /* ---------- centro de la portada ---------- */
 /* Noticias del boletín agrupadas por sección (Actualidad, Historia, Sociedad, Análisis), numeradas seguidas */
 /* Orden de lectura de cada número: primero lo de actualidad, luego el análisis y el fondo histórico, y al final la vida y las costumbres */
-const ORDEN_LECTURA = ["actualidad", "economia", "sociedad", "historia", "analisis"];
+const ORDEN_LECTURA = ["actualidad", "economia", "sociedad", "historia", "analisis", "universitas"];
 const pesoLectura = clave => { const k = ORDEN_LECTURA.indexOf(clave); return k < 0 ? ORDEN_LECTURA.length : k; };
 function claveTexto(s) { return String(s || "actualidad").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 function ordenarFirmas(cols) { return cols.map((c, k) => ({ c, k })).sort((a, b) => (b.c.apertura ? 1 : 0) - (a.c.apertura ? 1 : 0) || pesoLectura(claveTexto(a.c.seccion)) - pesoLectura(claveTexto(b.c.seccion)) || a.k - b.k).map(x => x.c); }
@@ -1303,7 +1305,7 @@ function pie(cfg) {
   h += '<img src="' + esc(cfg.logoClaro || "logo-claro.png") + '" alt="PATRIAM">';
   h += '<div class="bol-pie-lema">' + esc(lema) + "</div><p>Acción ciudadana, cultural y social.</p></div>";
   h += '<nav class="bol-pie-menu"><a href="#/">Este boletín</a><a href="#/editoriales">Editorial</a><a href="#/noticias">Actualidad</a><a href="#/historia">Historia</a>' +
-       '<a href="#/sociedad">Sociedad</a><a href="#/criterio">Criterio</a><a href="#/colaboraciones">Colaboradores</a><a href="#/iniciativas">Iniciativas</a><a href="#/boletines">Boletines anteriores</a><a href="#/al">Al momento</a><a href="' + esc((cfg && cfg.tienda) || "https://movimientopatriam.es/tienda") + '" target="_blank" rel="noopener">Tienda</a><a href="#/suscribirse">Suscríbete</a><a href="#/baja">Darse de baja</a></nav>';
+       '<a href="#/sociedad">Sociedad</a><a href="#/universitas">Universitas</a><a href="#/criterio">Criterio</a><a href="#/colaboraciones">Colaboradores</a><a href="#/iniciativas">Iniciativas</a><a href="#/boletines">Boletines anteriores</a><a href="#/al">Al momento</a><a href="' + esc((cfg && cfg.tienda) || "https://movimientopatriam.es/tienda") + '" target="_blank" rel="noopener">Tienda</a><a href="#/suscribirse">Suscríbete</a><a href="#/baja">Darse de baja</a></nav>';
   const rs = REDES.filter(r => urlSegura(perfil(cfg, r[0])));
   h += '<div class="bol-pie-der">';
   if (rs.length) h += '<div class="bol-pie-redes">' + rs.map(([k, n]) => '<a href="' + esc(perfil(cfg, k)) + '" target="_blank" rel="noopener" aria-label="' + n + '">' + icono(k) + "</a>").join("") + "</div>";

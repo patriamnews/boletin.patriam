@@ -11,7 +11,7 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) { http_r
 define('CORREO_SERVIDOR', getenv('PATRIAM_IMAP') ?: 'ssl://imap.hostinger.com:993');
 const CORREO_USUARIO = 'hola@movimientopatriam.com';
 const CORREO_CADA = 300;           // como mucho, una revisión cada 5 minutos
-const SECCIONES_BOLETIN = ['Actualidad', 'Análisis', 'Historia', 'Sociedad'];
+const SECCIONES_BOLETIN = ['Actualidad', 'Análisis', 'Historia', 'Sociedad', 'Universitas'];
 
 /* ---------- credenciales ---------- */
 function correoCuenta() {

@@ -210,7 +210,7 @@ function piezaPreparada($id) { foreach (piezasImportar() as $x) if ($x['id'] ===
 /* Los datos de un formulario de Publicar, limpios según el tipo (igual que al subir) */
 function datosLimpios($tipo, $x, $antes = []) {
   $t = fn($k, $n) => limpio($x[$k] ?? ($antes[$k] ?? ''), $n);
-  $sec = in_array($x['seccion'] ?? ($antes['seccion'] ?? ''), ['Actualidad', 'Historia', 'Sociedad', 'Análisis'], true) ? ($x['seccion'] ?? $antes['seccion']) : ($antes['seccion'] ?? 'Actualidad');
+  $sec = in_array($x['seccion'] ?? ($antes['seccion'] ?? ''), ['Actualidad', 'Historia', 'Sociedad', 'Análisis', 'Universitas'], true) ? ($x['seccion'] ?? $antes['seccion']) : ($antes['seccion'] ?? 'Actualidad');
   $u = fn($k) => url_ok($x[$k] ?? ($antes[$k] ?? ''));
   if ($tipo === 'noticia') return array_merge($antes, ['titular' => $t('titular', 300), 'url' => $u('url'), 'medio' => $t('medio', 80), 'imagen' => $u('imagen'), 'resumen' => $t('resumen', 2000), 'comentario' => $t('comentario', 2000), 'comenta' => limpio($x['firma'] ?? ($x['comenta'] ?? ($antes['comenta'] ?? '')), 80), 'seccion' => $sec]);
   if ($tipo === 'firma') return array_merge($antes, ['titulo' => $t('titulo', 300), 'entradilla' => $t('entradilla', 600), 'texto' => $t('texto', 60000), 'imagen' => $u('imagen'), 'autor' => limpio($x['firma'] ?? ($x['autor'] ?? ($antes['autor'] ?? '')), 80), 'cargo' => $t('cargo', 120), 'seccion' => $sec, 'tema' => $t('tema', 60)]);
@@ -254,7 +254,7 @@ switch ($acc) {
     if (!$e['abierto'] && !$aRecamara) salir(['error' => 'Primero hay que abrir el boletín de esta semana (o guárdalo en la recámara).'], 409);
     $tipo = $cuerpo['tipo'] ?? '';
     $x = $cuerpo['datos'] ?? [];
-    $sec = in_array($x['seccion'] ?? '', ['Actualidad', 'Historia', 'Sociedad', 'Análisis'], true) ? $x['seccion'] : 'Actualidad';
+    $sec = in_array($x['seccion'] ?? '', ['Actualidad', 'Historia', 'Sociedad', 'Análisis', 'Universitas'], true) ? $x['seccion'] : 'Actualidad';
     if ($tipo === 'noticia') {
       $datos = ['titular' => limpio($x['titular'] ?? '', 300), 'url' => url_ok($x['url'] ?? ''), 'medio' => limpio($x['medio'] ?? '', 80), 'imagen' => url_ok($x['imagen'] ?? ''),
         'resumen' => limpio($x['resumen'] ?? '', 2000), 'comentario' => limpio($x['comentario'] ?? '', 2000), 'comenta' => limpio($x['firma'] ?? '', 80), 'seccion' => $sec, 'formato' => 'Noticia'];
@@ -353,7 +353,7 @@ switch ($acc) {
 
   case 'seccion': {
     if (!$yo['puedeAprobar']) salir(['error' => 'Solo pueden cambiarlo Carlos e Isabel.'], 403);
-    $sec = in_array($cuerpo['seccion'] ?? '', ['Actualidad', 'Historia', 'Sociedad', 'Análisis'], true) ? $cuerpo['seccion'] : '';
+    $sec = in_array($cuerpo['seccion'] ?? '', ['Actualidad', 'Historia', 'Sociedad', 'Análisis', 'Universitas'], true) ? $cuerpo['seccion'] : '';
     if (!$sec) salir(['error' => 'Sección no válida.'], 400);
     foreach ($d['items'] as &$x) if ($x['id'] === ($cuerpo['id'] ?? '')) { $x['datos']['seccion'] = $sec; $x['cambiado'] = gmdate('c'); }
     unset($x);

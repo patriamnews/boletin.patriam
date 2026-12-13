@@ -42,7 +42,7 @@ function beViralidad($d) {
   $p += min(4, $fuego);
   $len = mb_strlen($tit); $p += $len && $len <= 60 ? 2 : ($len <= 85 ? 1 : 0);
   if (str_contains($tit, ':') || str_contains($tit, '?')) $p += 1;
-  $p += ['Actualidad' => 1, 'Sociedad' => 1, 'Análisis' => 0, 'Historia' => -1][$d['seccion'] ?? ''] ?? 0;
+  $p += ['Actualidad' => 1, 'Sociedad' => 1, 'Análisis' => 0, 'Historia' => -1, 'Universitas' => -1][$d['seccion'] ?? ''] ?? 0;
   return $p;
 }
 /* La pieza principal del nº N: la que se eligió en Publicar o, si no, el artículo con más tirón */
