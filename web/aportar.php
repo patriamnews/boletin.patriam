@@ -11,6 +11,10 @@ $acc = $_GET['accion'] ?? '';
 $FICHERO = privado() . '/aportaciones.json';
 $zona = new DateTimeZone('Europe/Madrid');
 $hoy = (new DateTime('now', $zona))->format('Y-m-d');
+/* Números ya publicados que se vuelven a abrir para seguir cambiándolos en Publicar.
+   Siguen a la vista de los lectores (y los cambios aprobados salen al momento), pero no se vuelven a enviar.
+   Cuando esté terminado, se quita el número de esta lista y se puede abrir el siguiente. */
+const REABIERTOS = [4];
 
 function leerAp($f) { $d = is_file($f) ? json_decode(file_get_contents($f), true) : null; return is_array($d) ? $d + ['boletines' => [], 'items' => []] : ['boletines' => [], 'items' => []]; }
 function guardarAp($f, $d) { $t = $f . '.tmp'; file_put_contents($t, json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX); rename($t, $f); }
@@ -37,6 +41,9 @@ if ($acc === 'js') {
   // Lo preparado para un boletín que todavía no ha salido no se ve hasta que alguien lo aprueba
   foreach ($d['boletines'] as $b) if (($b['fecha'] ?? '') >= $hoy) foreach (piezasImportar() as $x)
     if ((int)($x['numero'] ?? 0) === (int)$b['numero'] && (int)$b['numero'] !== $pvNum && empty($d['cambios'][$x['id']]['aprobado'])) $cambios[$x['id']] = ['quitado' => true, 'sinAprobar' => true];
+  // …ni lo preparado nuevo para un número ya publicado que se ha vuelto a abrir (REABIERTOS), hasta que se apruebe
+  foreach (piezasImportar() as $x) if (in_array((int)($x['numero'] ?? 0), REABIERTOS, true) && (int)$x['numero'] !== $pvNum && empty($d['cambios'][$x['id']]['aprobado']) && !empty($x['nuevoEnReabierto']))
+    $cambios[$x['id']] = ['quitado' => true, 'sinAprobar' => true];
   // La pieza principal de cada número: la elegida en Publicar o la que propone el envío (el artículo con más tirón)
   $principal = $d['principal'] ?? [];
   foreach ($d['boletines'] as $b) { $n = (string)(int)$b['numero']; if (!empty($principal[$n])) continue;
@@ -119,10 +126,6 @@ function contenidoEditor($num) {
   return ['aprobado' => true, 'items' => $res];
 }
 const MAX_ARTICULOS = 10;   // artículos de firma que pueden salir en cada número
-/* Números ya publicados que se vuelven a abrir para seguir cambiándolos en Publicar.
-   Siguen a la vista de los lectores (y los cambios aprobados salen al momento), pero no se vuelven a enviar.
-   Cuando esté terminado, se quita el número de esta lista y se puede abrir el siguiente. */
-const REABIERTOS = [4];
 function estado($d, $hoy, $yo) {
   $bs = boletinesTodos($d);
   $abierto = null; $ultimo = null;
@@ -225,7 +228,7 @@ function datosLimpios($tipo, $x, $antes = []) {
 function piezasImportar() {
   $t = @file_get_contents(__DIR__ . '/importar.js') ?: ''; $res = [];
   $lee = function ($nombre) use ($t) { return preg_match('/window\.' . $nombre . '\s*=\s*(\[.*?\n\]);/s', $t, $m) ? (json_decode($m[1], true) ?: []) : []; };
-  foreach ($lee('PATRIAM_IMPORTAR') as $x) $res[] = ['id' => 'imp-' . ($x['id'] ?? ''), 'tipo' => 'firma', 'numero' => $x['numero'] ?? null,
+  foreach ($lee('PATRIAM_IMPORTAR') as $x) $res[] = ['id' => 'imp-' . ($x['id'] ?? ''), 'tipo' => 'firma', 'numero' => $x['numero'] ?? null, 'nuevoEnReabierto' => !empty($x['pendiente']),
     'datos' => ['titulo' => $x['titulo'] ?? '', 'entradilla' => $x['entradilla'] ?? '', 'texto' => $x['texto'] ?? '', 'imagen' => $x['imagen'] ?? '', 'autor' => $x['autor'] ?? '', 'cargo' => $x['cargo'] ?? '', 'seccion' => $x['seccion'] ?? '', 'tema' => $x['tema'] ?? '']];
   foreach ($lee('PATRIAM_RECOMENDAR') as $x) $res[] = ['id' => 'rec-' . ($x['id'] ?? ''), 'tipo' => 'recomendacion', 'numero' => $x['numero'] ?? 1,
     'datos' => ['tipo' => $x['tipo'] ?? '', 'titulo' => $x['titulo'] ?? '', 'url' => $x['url'] ?? '', 'imagen' => $x['imagen'] ?? '', 'medio' => $x['medio'] ?? '', 'descripcion' => $x['descripcion'] ?? '',

@@ -132,9 +132,9 @@ function tarjetaColaboracion(c, b) {
   const img = urlSegura(c.imagen);
   return '<a class="bol-colab" href="' + enlaceColaboracion(c) + '">' +
     '<div class="bol-colab-img"' + (img ? ' style="background-image:url(\'' + esc(img) + '\')"' : "") + ">" + (img ? "" : icono("colaboraciones", "grande")) + "</div>" +
-    '<div class="bol-colab-txt"><div class="bol-etiqueta"><span>Firma invitada</span>' + (b ? "<em>" + esc(fechaLarga(b.fecha)) + "</em>" : "") + "</div>" +
+    '<div class="bol-colab-txt"><div class="bol-etiqueta"><span>' + esc(c.autor ? "Firma invitada" : ((SECCIONES.find(x => x.clave === claveColab(c)) || {}).nombre || "PATRIAM")) + '</span>' + (b ? "<em>" + esc(fechaLarga(b.fecha)) + "</em>" : "") + "</div>" +
     "<h3>" + esc(c.titulo) + "</h3>" + (c.entradilla ? "<p>" + esc(recortar(c.entradilla, 150)) + "</p>" : "<p>" + esc(recortar(textoPlano(primerParrafo(c.texto)), 150)) + "</p>") +
-    '<span class="bol-colab-autor"><span class="bol-avatar">' + esc((c.autor || "?").charAt(0).toUpperCase()) + "</span><span><b>" + esc(c.autor || "") + "</b>" + (c.cargo ? "<small>" + esc(c.cargo) + "</small>" : "") + "</span></span><span class=\"bol-leer-completo\">Leer completo →</span></div></a>";
+    (c.autor ? '<span class="bol-colab-autor"><span class="bol-avatar">' + esc(c.autor.charAt(0).toUpperCase()) + "</span><span><b>" + esc(c.autor) + "</b>" + (c.cargo ? "<small>" + esc(c.cargo) + "</small>" : "") + "</span></span>" : "") + "<span class=\"bol-leer-completo\">Leer completo →</span></div></a>";
 }
 /* Sección de una firma: la que tenga marcada; si no tiene, Actualidad */
 function claveColab(c) { const k = sinAcentos(c.seccion || ""); return SECCIONES.some(x => x.clave === k) ? k : "actualidad"; }
@@ -207,10 +207,10 @@ function paginaColaboracion(lista, id, cfg) {
   const { c, b } = x, img = urlSegura(c.imagen);
   let h = '<div class="bol-pagina"><article class="bol-articulo">';
   h += '<a class="bol-volver" href="#/colaboraciones">← Todas las colaboraciones</a>';
-  h += '<div class="bol-etiqueta"><span>Firma invitada</span><em>' + esc(fechaLarga(b.fecha)) + "</em></div>";
+  h += '<div class="bol-etiqueta"><span>' + esc(c.autor ? "Firma invitada" : ((SECCIONES.find(x => x.clave === claveColab(c)) || {}).nombre || "PATRIAM")) + '</span><em>' + esc(fechaLarga(b.fecha)) + "</em></div>";
   h += "<h1>" + esc(c.titulo) + "</h1>";
   if (c.entradilla) h += '<p class="bol-entradilla">' + esc(c.entradilla) + "</p>";
-  h += '<div class="bol-firma"><span class="bol-avatar">' + esc((c.autor || "?").charAt(0).toUpperCase()) + "</span><span><b>" + esc(c.autor || "") + "</b>" + (c.cargo ? "<small>" + esc(c.cargo) + "</small>" : "") + "</span></div>";
+  if (c.autor) h += '<div class="bol-firma"><span class="bol-avatar">' + esc(c.autor.charAt(0).toUpperCase()) + "</span><span><b>" + esc(c.autor) + "</b>" + (c.cargo ? "<small>" + esc(c.cargo) + "</small>" : "") + "</span></div>";
   if (img) h += '<img class="bol-articulo-img" src="' + esc(img) + '" alt="">';
   h += '<div class="bol-articulo-texto">' + maquetar(c.texto) + "</div>";
   if (c.bio) h += '<div class="bol-bio"><b>Sobre ' + esc(c.autor || "el autor") + "</b><p>" + esc(c.bio) + "</p></div>";

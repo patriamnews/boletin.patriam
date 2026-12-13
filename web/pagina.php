@@ -59,6 +59,7 @@ function og_boletines() {
   foreach (og_js(__DIR__ . '/importar.js', 'PATRIAM_IMPORTAR') as $x) {
     $c = $cambios['imp-' . ($x['id'] ?? '')] ?? [];
     if (!empty($c['quitado'])) continue;
+    if (!empty($x['pendiente']) && empty($c['aprobado'])) continue;   // preparado para un número reabierto: no sale hasta que se aprueba
     if (!empty($c['datos'])) $x = array_merge($x, $c['datos']);
     $n = (int)($x['numero'] ?? 0);
     if ($n && isset($L[$n])) $L[$n]['colaboraciones'][] = $x;
