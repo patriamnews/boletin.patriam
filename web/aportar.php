@@ -119,10 +119,15 @@ function contenidoEditor($num) {
   return ['aprobado' => true, 'items' => $res];
 }
 const MAX_ARTICULOS = 10;   // artículos de firma que pueden salir en cada número
+/* Números ya publicados que se vuelven a abrir para seguir cambiándolos en Publicar.
+   Siguen a la vista de los lectores (y los cambios aprobados salen al momento), pero no se vuelven a enviar.
+   Cuando esté terminado, se quita el número de esta lista y se puede abrir el siguiente. */
+const REABIERTOS = [4];
 function estado($d, $hoy, $yo) {
   $bs = boletinesTodos($d);
   $abierto = null; $ultimo = null;
-  foreach ($bs as $b) { if ($b['fecha'] >= $hoy && !$abierto) $abierto = $b; if ($b['fecha'] < $hoy) $ultimo = $b; }
+  foreach ($bs as $b) if (in_array((int)$b['numero'], REABIERTOS, true)) { $abierto = $b + ['reabierto' => true]; break; }
+  foreach ($bs as $b) { if ($b['fecha'] >= $hoy && !$abierto) $abierto = $b; if ($b['fecha'] < $hoy && (int)$b['numero'] !== (int)($abierto['numero'] ?? 0)) $ultimo = $b; }
   $max = $bs ? end($bs) : ['numero' => 0, 'fecha' => $hoy];
   // el siguiente sale el viernes siguiente al último (o el próximo viernes si no hay ninguno)
   $base = new DateTime(max($max['fecha'] ?: $hoy, $hoy) . ' 12:00', new DateTimeZone('Europe/Madrid'));
@@ -455,6 +460,7 @@ switch ($acc) {
     if (!$yo['puedeAprobar']) salir(['error' => 'Solo pueden enviarlo Carlos e Isabel.'], 403);
     $e = estado($d, $hoy, $yo); $num = (int)($e['abierto']['numero'] ?? 0);
     if (!$num) salir(['error' => 'No hay ningún boletín abierto.'], 409);
+    if (!empty($e['abierto']['reabierto'])) salir(['error' => 'El nº ' . $num . ' ya salió y se ha vuelto a abrir solo para corregirlo: los cambios aprobados ya se ven en la web, no se vuelve a enviar.'], 409);
     if (!bePiezas($num)) salir(['error' => 'No hay nada aprobado en el nº ' . $num . '. Aprueba primero lo que tiene que salir.'], 409);
     // sale hoy: así el enlace del correo ya lleva al boletín publicado
     foreach ($d['boletines'] as &$b) if ((int)$b['numero'] === $num && $b['fecha'] > $hoy) $b['fecha'] = $hoy;
@@ -527,7 +533,7 @@ switch ($acc) {
     if (!$p || !empty($cuerpo['nueva']) || strtotime($p['expira'] ?? '1970-01-01') < time()) {
       $alf = 'abcdefghjkmnpqrstuvwxyz23456789'; $clave = '';
       for ($i = 0; $i < 8; $i++) $clave .= $alf[random_int(0, strlen($alf) - 1)];
-      $fin = (new DateTime($e['abierto']['fecha'] . ' 23:59:59', $zona))->modify('+1 day');
+      $fin = (new DateTime(max($e['abierto']['fecha'], $hoy) . ' 23:59:59', $zona))->modify('+1 day');
       $p = ['token' => bin2hex(random_bytes(12)), 'clave' => $clave, 'numero' => $num, 'expira' => $fin->format('c'), 'creada_por' => $yo['nombre'] ?? '', 'creada' => gmdate('c')];
       $d['previas'][$num] = $p; guardarAp($FICHERO, $d);
     }
